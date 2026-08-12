@@ -1,0 +1,142 @@
+﻿using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+using Hardcodet.Wpf.TaskbarNotification;
+using PortSentinel.Models;
+using PortSentinel.Services;
+using PortSentinel.ViewModels;
+using Wpf.Ui.Appearance;
+using Wpf.Ui.Controls;
+
+namespace PortSentinel;
+
+public partial class App : Application
+{
+    private TaskbarIcon? _trayIcon;
+    private MainWindow? _mainWindow;
+    private SettingsWindow? _settingsWindow;
+    private ScanCoordinator? _scanCoordinator;
+
+    private SettingsStore _settingsStore = null!;
+    private StartupRegistryService _startupRegistryService = null!;
+    private NotificationService _notificationService = null!;
+    private AppSettings _settings = null!;
+    private MainViewModel _mainViewModel = null!;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        var backdrop = BackdropHelper.ResolvePreferredBackdrop();
+        ApplicationThemeManager.Apply(ApplicationTheme.Dark, backdrop, updateAccent: false);
+
+        AppPaths.EnsureDirectories();
+        LogService.Info($"PortSentinel starting (backdrop={backdrop}).");
+
+        _settingsStore = new SettingsStore();
+        _startupRegistryService = new StartupRegistryService();
+        _notificationService = new NotificationService();
+        _notificationService.Initialize();
+
+        _settings = _settingsStore.Load();
+        _scanCoordinator = new ScanCoordinator(_settings, _notificationService);
+
+        _mainViewModel = new MainViewModel(_scanCoordinator);
+        _mainWindow = new MainWindow { DataContext = _mainViewModel };
+
+        InitializeTrayIcon();
+        _scanCoordinator.Start();
+    }
+
+    private void InitializeTrayIcon()
+    {
+        _trayIcon = new TaskbarIcon
+        {
+            IconSource = new BitmapImage(new Uri("pack://application:,,,/Resources/tray-icon.png", UriKind.Absolute)),
+            ToolTipText = "PortSentinel",
+            ContextMenu = BuildTrayMenu()
+        };
+
+        _trayIcon.TrayMouseDoubleClick += (_, _) => ShowMainWindow();
+    }
+
+    private ContextMenu BuildTrayMenu()
+    {
+        var menu = new ContextMenu
+        {
+            Background = (System.Windows.Media.Brush)FindResource("PanelBackgroundBrush"),
+            Foreground = (System.Windows.Media.Brush)FindResource("ForegroundBrush"),
+            BorderBrush = (System.Windows.Media.Brush)FindResource("BorderBrushDark")
+        };
+
+        menu.Items.Add(CreateMenuItem("Open", ShowMainWindow));
+        menu.Items.Add(CreateMenuItem("Rescan Now", async () => await _scanCoordinator!.RunScanAsync(manual: true)));
+        menu.Items.Add(CreateMenuItem("Set Current as Baseline", () => _mainViewModel.SetBaselineCommand.Execute(null)));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(CreateMenuItem("Settings", ShowSettingsWindow));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(CreateMenuItem("Exit", ShutdownApplication));
+
+        return menu;
+    }
+
+    private static System.Windows.Controls.MenuItem CreateMenuItem(string header, Action action)
+    {
+        var item = new System.Windows.Controls.MenuItem { Header = header };
+        item.Click += (_, _) => action();
+        return item;
+    }
+
+    private void ShowMainWindow()
+    {
+        if (_mainWindow is null)
+        {
+            return;
+        }
+
+        _mainWindow.Show();
+        _mainWindow.WindowState = WindowState.Normal;
+        _mainWindow.Activate();
+    }
+
+    private void ShowSettingsWindow()
+    {
+        if (_settingsWindow is { IsVisible: true })
+        {
+            _settingsWindow.Activate();
+            return;
+        }
+
+        var viewModel = new SettingsViewModel(
+            _settings,
+            _settingsStore,
+            _startupRegistryService,
+            OnSettingsSaved);
+
+        _settingsWindow = new SettingsWindow { DataContext = viewModel };
+        viewModel.RequestClose += () => _settingsWindow.Close();
+        _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        _settingsWindow.Show();
+        _settingsWindow.Activate();
+    }
+
+    private void OnSettingsSaved(AppSettings settings)
+    {
+        _settings = settings;
+        _scanCoordinator?.UpdateSettings(settings);
+    }
+
+    private void ShutdownApplication()
+    {
+        _trayIcon?.Dispose();
+        _scanCoordinator?.Dispose();
+        Shutdown();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _trayIcon?.Dispose();
+        _scanCoordinator?.Dispose();
+        base.OnExit(e);
+    }
+}
