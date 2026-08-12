@@ -10,9 +10,9 @@
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <AssemblyName>PortSentinel</AssemblyName>
     <RootNamespace>PortSentinel</RootNamespace>
-    <Version>1.1.0</Version>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
-    <FileVersion>1.1.0.0</FileVersion>
+    <Version>1.2.0</Version>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
+    <FileVersion>1.2.0.0</FileVersion>
     <Product>PortSentinel</Product>
     <Authors>Ander507</Authors>
     <Description>Windows tray app that watches local TCP ports and LAN devices against a baseline.</Description>
@@ -22,6 +22,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="CommunityToolkit.WinUI.Notifications" Version="7.1.2" />
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
+    <PackageReference Include="System.Management" Version="10.0.11" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 

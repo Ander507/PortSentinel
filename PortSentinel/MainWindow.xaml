@@ -300,6 +300,29 @@
                                     <Setter Property="BorderThickness" Value="0" />
                                     <Setter Property="SnapsToDevicePixels" Value="True" />
                                     <Setter Property="behaviors:NewRowGlowBehavior.Enable" Value="True" />
+                                    <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                                    <Setter Property="ContextMenu">
+                                        <Setter.Value>
+                                            <ContextMenu>
+                                                <MenuItem Header="Open File Location"
+                                                          Command="{Binding PlacementTarget.Tag.OpenFileLocationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                <MenuItem Header="Copy Connection String"
+                                                          Command="{Binding PlacementTarget.Tag.CopyConnectionStringCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                <MenuItem Header="Copy Command Line"
+                                                          Command="{Binding PlacementTarget.Tag.CopyCommandLineCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                <MenuItem Header="Open in Browser"
+                                                          Command="{Binding PlacementTarget.Tag.OpenInBrowserCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                <Separator />
+                                                <MenuItem Header="Kill Process"
+                                                          Command="{Binding PlacementTarget.Tag.KillRowCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                            </ContextMenu>
+                                        </Setter.Value>
+                                    </Setter>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Status}" Value="{x:Static models:PortStatus.New}">
                                             <Setter Property="Background" Value="#1FF59E0B" />
@@ -367,11 +390,34 @@
                                                     Binding="{Binding Protocol}"
                                                     Width="90"
                                                     ElementStyle="{StaticResource GridCellTextStyle}" />
-                                <DataGridTextColumn Header="PROCESS NAME"
-                                                    Binding="{Binding ProcessName}"
-                                                    Width="*"
-                                                    MinWidth="160"
-                                                    ElementStyle="{StaticResource GridCellEmphasisTextStyle}" />
+                                <DataGridTemplateColumn Header="PROCESS NAME" Width="*" MinWidth="180">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal"
+                                                        VerticalAlignment="Center"
+                                                        ToolTip="{Binding ProcessTooltip}">
+                                                <ui:SymbolIcon Symbol="ShieldCheckmark24"
+                                                               FontSize="13"
+                                                               Foreground="#34D399"
+                                                               Margin="0,0,6,0"
+                                                               VerticalAlignment="Center"
+                                                               Visibility="{Binding ShowSignedShield, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                               ToolTip="Digitally signed" />
+                                                <ui:SymbolIcon Symbol="ShieldError24"
+                                                               FontSize="13"
+                                                               Foreground="#FBBF24"
+                                                               Margin="0,0,6,0"
+                                                               VerticalAlignment="Center"
+                                                               Visibility="{Binding ShowUnsignedShield, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                               ToolTip="Unsigned or unknown signature" />
+                                                <TextBlock Text="{Binding ProcessName}"
+                                                           Style="{StaticResource GridCellEmphasisTextStyle}"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="PID"
                                                     Binding="{Binding Pid, Converter={StaticResource NullableIntConverter}}"
                                                     Width="80"

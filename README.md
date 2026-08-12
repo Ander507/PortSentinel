@@ -107,7 +107,8 @@ dotnet publish PortSentinel\PortSentinel.csproj -c Release -r win-x64 --self-con
 Planned power-user upgrades (star / feedback welcome):
 
 - **Quick filter / search** (`Ctrl+F`) by process name or port
-- **Right-click actions** — open executable folder, copy `localhost:port`
+- ~~**Right-click actions** — open executable folder, copy `localhost:port`~~ ✅ (v1.2)
+- ~~Process command line + digital signature shield~~ ✅ (v1.2)
 - **Export** current listeners or baseline to JSON / CSV
 - **Process rules** — always-kill / block when a known rogue listener reappears
 - **Common-dev-port tags** for `3000`, `5173`, `8080`, `5432`, `27017`, etc.
