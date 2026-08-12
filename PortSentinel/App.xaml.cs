@@ -76,9 +76,11 @@ public partial class App : Application
     {
         var menu = new ContextMenu
         {
-            Background = (System.Windows.Media.Brush)FindResource("PanelBackgroundBrush"),
-            Foreground = (System.Windows.Media.Brush)FindResource("ForegroundBrush"),
-            BorderBrush = (System.Windows.Media.Brush)FindResource("BorderBrushDark")
+            Background = (System.Windows.Media.Brush)FindResource("GlassPanelSolidBrush"),
+            Foreground = (System.Windows.Media.Brush)FindResource("TextPrimaryBrush"),
+            BorderBrush = (System.Windows.Media.Brush)FindResource("GlassBorderBrush"),
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(4)
         };
 
         menu.Items.Add(CreateMenuItem("Open", ShowMainWindow));
@@ -117,9 +119,13 @@ public partial class App : Application
         }
     }
 
-    private static System.Windows.Controls.MenuItem CreateMenuItem(string header, Action action)
+    private System.Windows.Controls.MenuItem CreateMenuItem(string header, Action action)
     {
-        var item = new System.Windows.Controls.MenuItem { Header = header };
+        var item = new System.Windows.Controls.MenuItem
+        {
+            Header = header,
+            Style = TryFindResource("TrayMenuItemStyle") as Style
+        };
         item.Click += (_, _) => action();
         return item;
     }

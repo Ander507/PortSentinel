@@ -12,7 +12,9 @@ Built for developers who want to know the moment a forgotten `0.0.0.0` binding, 
 
 ![PortSentinel screenshot](docs/screenshot.png)
 
-> **Tip for a stronger README hook:** replace the static screenshot with a short GIF of a new listener appearing → toast → amber “New” row in the glass UI.
+| Signed binaries | Unsigned / unknown |
+|-----------------|--------------------|
+| ![Signed shield](docs/screenshot-signed.png) | ![Unsigned shield](docs/screenshot-unsigned.png) |
 
 ## Features
 
@@ -21,6 +23,8 @@ Built for developers who want to know the moment a forgotten `0.0.0.0` binding, 
 - Saves a **baseline** and tags each port as Unchanged / New / Closed
 - **Batched toast notifications** when new ports (or LAN devices) appear
 - **Pause / Resume** background monitoring from the toolbar or tray
+- **Process inspection** — command line, executable path, digital signature shields
+- **Row context menu** — open file location, copy connection string / cmdline, open in browser, kill
 - Optional **LAN device** discovery via `arp -a`
 - **Kill process** from a row (with confirmation + protected-process blocklist)
 - Settings: scan interval, start with Windows, notify toggles
