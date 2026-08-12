@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using Hardcodet.Wpf.TaskbarNotification;
@@ -16,6 +17,7 @@ public partial class App : Application
     private MainWindow? _mainWindow;
     private SettingsWindow? _settingsWindow;
     private ScanCoordinator? _scanCoordinator;
+    private System.Windows.Controls.MenuItem? _monitoringMenuItem;
 
     private SettingsStore _settingsStore = null!;
     private StartupRegistryService _startupRegistryService = null!;
@@ -42,10 +44,19 @@ public partial class App : Application
         _scanCoordinator = new ScanCoordinator(_settings, _notificationService);
 
         _mainViewModel = new MainViewModel(_scanCoordinator);
+        _mainViewModel.PropertyChanged += OnMainViewModelPropertyChanged;
         _mainWindow = new MainWindow { DataContext = _mainViewModel };
 
         InitializeTrayIcon();
         _scanCoordinator.Start();
+    }
+
+    private void OnMainViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainViewModel.IsScanningActive) or nameof(MainViewModel.MonitoringToggleLabel))
+        {
+            UpdateMonitoringMenuHeader();
+        }
     }
 
     private void InitializeTrayIcon()
@@ -58,6 +69,7 @@ public partial class App : Application
         };
 
         _trayIcon.TrayMouseDoubleClick += (_, _) => ShowMainWindow();
+        UpdateMonitoringMenuHeader();
     }
 
     private ContextMenu BuildTrayMenu()
@@ -71,6 +83,12 @@ public partial class App : Application
 
         menu.Items.Add(CreateMenuItem("Open", ShowMainWindow));
         menu.Items.Add(CreateMenuItem("Rescan Now", async () => await _scanCoordinator!.RunScanAsync(manual: true)));
+
+        _monitoringMenuItem = CreateMenuItem(
+            _mainViewModel.MonitoringToggleLabel,
+            () => _mainViewModel.ToggleScanningCommand.Execute(null));
+        menu.Items.Add(_monitoringMenuItem);
+
         menu.Items.Add(CreateMenuItem("Set Current as Baseline", () => _mainViewModel.SetBaselineCommand.Execute(null)));
         menu.Items.Add(new Separator());
         menu.Items.Add(CreateMenuItem("Settings", ShowSettingsWindow));
@@ -78,6 +96,25 @@ public partial class App : Application
         menu.Items.Add(CreateMenuItem("Exit", ShutdownApplication));
 
         return menu;
+    }
+
+    private void UpdateMonitoringMenuHeader()
+    {
+        if (_monitoringMenuItem is null)
+        {
+            return;
+        }
+
+        void Apply() => _monitoringMenuItem.Header = _mainViewModel.MonitoringToggleLabel;
+
+        if (Dispatcher.CheckAccess())
+        {
+            Apply();
+        }
+        else
+        {
+            Dispatcher.Invoke(Apply);
+        }
     }
 
     private static System.Windows.Controls.MenuItem CreateMenuItem(string header, Action action)
@@ -128,6 +165,7 @@ public partial class App : Application
 
     private void ShutdownApplication()
     {
+        _mainViewModel.PropertyChanged -= OnMainViewModelPropertyChanged;
         _trayIcon?.Dispose();
         _scanCoordinator?.Dispose();
         Shutdown();
@@ -135,6 +173,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _mainViewModel.PropertyChanged -= OnMainViewModelPropertyChanged;
         _trayIcon?.Dispose();
         _scanCoordinator?.Dispose();
         base.OnExit(e);

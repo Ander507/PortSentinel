@@ -21,8 +21,15 @@ public class ScanCoordinator : IDisposable
     private Timer? _timer;
     private AppSettings _settings;
     private bool _isScanning;
+    private bool _isScanningActive = true;
 
     public event Action<ScanResult>? ScanCompleted;
+
+    public bool IsScanningActive
+    {
+        get => _isScanningActive;
+        set => _isScanningActive = value;
+    }
 
     public ScanCoordinator(AppSettings settings, NotificationService notificationService)
     {
@@ -44,6 +51,12 @@ public class ScanCoordinator : IDisposable
 
     public async Task RunScanAsync(bool manual)
     {
+        // Timed cycles respect pause; manual Rescan always runs.
+        if (!manual && !_isScanningActive)
+        {
+            return;
+        }
+
         if (_isScanning)
         {
             return;

@@ -6,6 +6,10 @@ Built for developers who want to know the moment a forgotten `0.0.0.0` binding, 
 
 ![PortSentinel screenshot](docs/screenshot.png)
 
+## Support
+
+If PortSentinel is useful to you, you can support development on [Ko-fi](https://ko-fi.com/ander507).
+
 ## Features
 
 - Starts in the **system tray** (no window flash on launch)

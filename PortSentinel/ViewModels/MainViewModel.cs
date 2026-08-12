@@ -13,11 +13,14 @@ public partial class MainViewModel : ObservableObject
     private readonly ProcessKillService _killService = new();
     private readonly HashSet<string> _glowPlayedKeys = new(StringComparer.OrdinalIgnoreCase);
     private List<LanDevice> _currentDevices = [];
+    private string _lastScannedBase = "Not scanned yet";
 
     public MainViewModel(ScanCoordinator scanCoordinator)
     {
         _scanCoordinator = scanCoordinator;
         _scanCoordinator.ScanCompleted += OnScanCompleted;
+        _scanCoordinator.IsScanningActive = true;
+        RefreshLastScannedText();
     }
 
     public ObservableCollection<PortRowViewModel> Ports { get; } = [];
@@ -29,8 +32,13 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _lastScannedText = "Not scanned yet";
 
+    /// <summary>True while a scan operation is in progress (busy flag).</summary>
     [ObservableProperty]
     private bool _isScanning;
+
+    /// <summary>True while the background monitoring timer should run scans.</summary>
+    [ObservableProperty]
+    private bool _isScanningActive = true;
 
     [ObservableProperty]
     private bool _hasNewDetections;
@@ -41,7 +49,23 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _isStatusNoticeVisible;
 
+    public string MonitoringToggleLabel => IsScanningActive ? "Pause Monitoring" : "Resume Monitoring";
+
     public Func<PortRowViewModel, bool>? ConfirmKill { get; set; }
+
+    partial void OnIsScanningActiveChanged(bool value)
+    {
+        _scanCoordinator.IsScanningActive = value;
+        LogService.Info(value ? "Monitoring active" : "Monitoring paused");
+        RefreshLastScannedText();
+        OnPropertyChanged(nameof(MonitoringToggleLabel));
+    }
+
+    [RelayCommand]
+    private void ToggleScanning()
+    {
+        IsScanningActive = !IsScanningActive;
+    }
 
     [RelayCommand]
     private async Task RescanAsync()
@@ -127,6 +151,13 @@ public partial class MainViewModel : ObservableObject
         IsStatusNoticeVisible = false;
     }
 
+    private void RefreshLastScannedText()
+    {
+        LastScannedText = IsScanningActive
+            ? _lastScannedBase
+            : $"{_lastScannedBase} (Paused)";
+    }
+
     private void OnScanCompleted(ScanResult result)
     {
         Application.Current.Dispatcher.Invoke(() =>
@@ -159,7 +190,8 @@ public partial class MainViewModel : ObservableObject
                 SelectedPort = Ports.FirstOrDefault(p => p.Identity == previousSelection);
             }
 
-            LastScannedText = $"Last scanned: {result.ScannedAt.ToLocalTime():g}";
+            _lastScannedBase = $"Last scanned: {result.ScannedAt.ToLocalTime():g}";
+            RefreshLastScannedText();
             IsScanning = false;
             HasNewDetections = false;
             HasNewDetections = hadNew;

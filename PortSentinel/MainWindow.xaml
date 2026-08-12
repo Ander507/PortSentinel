@@ -23,6 +23,7 @@
         <conv:NullableIntConverter x:Key="NullableIntConverter" />
         <conv:UtcToLocalDateTimeConverter x:Key="UtcToLocalDateTimeConverter" />
         <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <conv:BoolToVisibilityConverter x:Key="InvertBoolToVisibilityConverter" Invert="True" />
         <conv:StatusPillBackgroundConverter x:Key="StatusPillBackgroundConverter" />
         <conv:StatusPillBorderConverter x:Key="StatusPillBorderConverter" />
     </Window.Resources>
@@ -76,6 +77,26 @@
                                         <TextBlock Text="Rescan" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
+
+                                <Button Style="{StaticResource PauseMonitoringButtonStyle}"
+                                        Command="{Binding ToggleScanningCommand}"
+                                        ToolTip="Pause background monitoring"
+                                        Visibility="{Binding IsScanningActive, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ui:SymbolIcon Symbol="Pause24" Margin="0,0,8,0" FontSize="14" />
+                                        <TextBlock Text="Pause Monitoring" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource ResumeMonitoringButtonStyle}"
+                                        Command="{Binding ToggleScanningCommand}"
+                                        ToolTip="Resume background monitoring"
+                                        Visibility="{Binding IsScanningActive, Converter={StaticResource InvertBoolToVisibilityConverter}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ui:SymbolIcon Symbol="Play24" Margin="0,0,8,0" FontSize="14" />
+                                        <TextBlock Text="Resume Monitoring" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+
                                 <Button Style="{StaticResource PillButtonStyle}"
                                         Command="{Binding SetBaselineCommand}"
                                         ToolTip="Save current ports as the baseline">
@@ -100,12 +121,21 @@
                                 <Ellipse Width="8" Height="8"
                                          Margin="0,0,10,0"
                                          VerticalAlignment="Center">
-                                    <Ellipse.Fill>
-                                        <SolidColorBrush Color="#34D399" />
-                                    </Ellipse.Fill>
                                     <Ellipse.Style>
                                         <Style TargetType="Ellipse">
+                                            <Setter Property="Fill">
+                                                <Setter.Value>
+                                                    <SolidColorBrush Color="#34D399" />
+                                                </Setter.Value>
+                                            </Setter>
                                             <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsScanningActive}" Value="False">
+                                                    <Setter Property="Fill">
+                                                        <Setter.Value>
+                                                            <SolidColorBrush Color="#F59E0B" />
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </DataTrigger>
                                                 <DataTrigger Binding="{Binding HasNewDetections}" Value="True">
                                                     <DataTrigger.EnterActions>
                                                         <BeginStoryboard>
